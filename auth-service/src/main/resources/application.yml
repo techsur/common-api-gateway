@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: auth-service
+  profiles:
+    default: local
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  pattern:
+    level: "%5p [cid:%X{correlationId:-na}]"
+  level:
+    com.example.authservice: INFO
+
+app:
+  jwt:
+    expiration-seconds: ${APP_JWT_EXPIRATION_SECONDS:3600}
+
+info:
+  app:
+    name: auth-service
+    description: JWT issuance and validation service
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+server:
+  port: ${SERVER_PORT:8084}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+server:
+  port: ${SERVER_PORT:8084}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: kubernetes
+
+server:
+  port: ${SERVER_PORT:8084}

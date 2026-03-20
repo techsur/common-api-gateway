@@ -1,0 +1,10 @@
+com\example\inventoryservice\model\InventoryItem.class
+com\example\inventoryservice\model\ReserveInventoryRequest.class
+com\example\inventoryservice\filter\CorrelationIdFilter.class
+com\example\inventoryservice\service\InventoryService.class
+com\example\inventoryservice\InventoryServiceApplication.class
+com\example\inventoryservice\exception\ApiErrorResponse.class
+com\example\inventoryservice\controller\InventoryController.class
+com\example\inventoryservice\exception\GlobalExceptionHandler.class
+com\example\inventoryservice\exception\NotFoundException.class
+com\example\inventoryservice\filter\CorrelationIdFilter$MutableHeaderRequest.class

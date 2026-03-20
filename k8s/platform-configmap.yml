@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: common-api-gateway
+data:
+  SPRING_PROFILES_ACTIVE: kubernetes
+  # These URLs are internal Kubernetes service DNS names.
+  # The gateway uses them after the external load balancer forwards traffic
+  # into the common-api-gateway Service.
+  #
+  # Traffic flow in Kubernetes:
+  # client -> external LoadBalancer/Ingress -> common-api-gateway Service
+  # -> common-api-gateway Pod -> internal ClusterIP services below
+  USER_SERVICE_URL: http://user-service.common-api-gateway.svc.cluster.local:8081
+  ORDER_SERVICE_URL: http://order-service.common-api-gateway.svc.cluster.local:8082
+  INVENTORY_SERVICE_URL: http://inventory-service.common-api-gateway.svc.cluster.local:8083
+  AUTH_SERVICE_URL: http://auth-service.common-api-gateway.svc.cluster.local:8084
+  APP_JWT_EXPIRATION_SECONDS: "3600"
+  CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:8080

@@ -1,0 +1,9 @@
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\controller\InventoryController.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\exception\ApiErrorResponse.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\exception\GlobalExceptionHandler.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\exception\NotFoundException.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\filter\CorrelationIdFilter.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\InventoryServiceApplication.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\model\InventoryItem.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\model\ReserveInventoryRequest.java
+C:\Codes\Codex\common-api-gateway\inventory-service\src\main\java\com\example\inventoryservice\service\InventoryService.java

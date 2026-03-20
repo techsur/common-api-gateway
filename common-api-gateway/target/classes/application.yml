@@ -1,0 +1,220 @@
+spring:
+  application:
+    name: common-api-gateway
+  profiles:
+    default: local
+  main:
+    web-application-type: reactive
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: ${GATEWAY_CONNECT_TIMEOUT_MS:2000}
+        response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:2s}
+      routes:
+        - id: auth-login
+          uri: ${app.services.auth-service-url}
+          predicates:
+            - Path=/api/v1/auth/login
+            - Method=POST
+          filters:
+            - StripPrefix=2
+            - name: LocalRateLimiter
+              args:
+                capacity: 5
+                refillTokens: 5
+                refillPeriodSeconds: 60
+                keyStrategy: IP
+                requestedTokens: 1
+        - id: auth-validate
+          uri: ${app.services.auth-service-url}
+          predicates:
+            - Path=/api/v1/auth/validate
+            - Method=POST
+          filters:
+            - StripPrefix=2
+        - id: user-service-get
+          uri: ${app.services.user-service-url}
+          predicates:
+            - Path=/api/v1/users,/api/v1/users/**
+            - Method=GET
+          filters:
+            - StripPrefix=2
+            - name: LocalRateLimiter
+              args:
+                capacity: 20
+                refillTokens: 20
+                refillPeriodSeconds: 60
+                keyStrategy: PRINCIPAL_OR_IP
+                requestedTokens: 1
+        - id: user-service-post
+          uri: ${app.services.user-service-url}
+          predicates:
+            - Path=/api/v1/users,/api/v1/users/**
+            - Method=POST
+          filters:
+            - StripPrefix=2
+        - id: order-service-get
+          uri: ${app.services.order-service-url}
+          predicates:
+            - Path=/api/v1/orders,/api/v1/orders/**
+            - Method=GET
+          filters:
+            - StripPrefix=2
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE,GATEWAY_TIMEOUT
+                backoff:
+                  firstBackoff: 100ms
+                  maxBackoff: 500ms
+                  factor: 2
+                  basedOnPreviousValue: false
+            - name: CircuitBreaker
+              args:
+                name: orderServiceCircuitBreaker
+                fallbackUri: forward:/internal/fallback/orders
+        - id: order-service-post
+          uri: ${app.services.order-service-url}
+          predicates:
+            - Path=/api/v1/orders,/api/v1/orders/**
+            - Method=POST
+          filters:
+            - StripPrefix=2
+        - id: inventory-service-get
+          uri: ${app.services.inventory-service-url}
+          predicates:
+            - Path=/api/v1/inventory,/api/v1/inventory/**
+            - Method=GET
+          filters:
+            - StripPrefix=2
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE,GATEWAY_TIMEOUT
+        - id: inventory-service-post
+          uri: ${app.services.inventory-service-url}
+          predicates:
+            - Path=/api/v1/inventory/reserve
+            - Method=POST
+          filters:
+            - StripPrefix=2
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      orderServiceCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 15s
+        failureRateThreshold: 50
+  timelimiter:
+    instances:
+      orderServiceCircuitBreaker:
+        timeoutDuration: ${ORDER_SERVICE_TIMEOUT:2s}
+
+gateway:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}
+  maintenance:
+    enabled: ${GATEWAY_MAINTENANCE_MODE:false}
+  validation:
+    max-request-size-bytes: ${GATEWAY_MAX_REQUEST_SIZE_BYTES:1048576}
+    require-json-content-type: ${GATEWAY_REQUIRE_JSON_CONTENT_TYPE:true}
+  headers:
+    security:
+      enabled: ${GATEWAY_SECURITY_HEADERS_ENABLED:true}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.example.commonapigateway: INFO
+
+info:
+  app:
+    name: common-api-gateway
+    description: Spring Cloud Gateway entry point for the platform
+    version: 1.0.0
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+app:
+  services:
+    # Local profile:
+    # no separate load balancer is required for development; clients usually
+    # call the gateway directly on localhost:8080, and the gateway calls the
+    # backend services on localhost ports.
+    user-service-url: ${USER_SERVICE_URL:http://localhost:8081}
+    order-service-url: ${ORDER_SERVICE_URL:http://localhost:8082}
+    inventory-service-url: ${INVENTORY_SERVICE_URL:http://localhost:8083}
+    auth-service-url: ${AUTH_SERVICE_URL:http://localhost:8084}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+
+app:
+  services:
+    # Docker profile:
+    # clients usually call localhost:8080 on the host machine; Docker forwards
+    # that traffic into the gateway container, and the gateway reaches backend
+    # services using Docker DNS names.
+    user-service-url: ${USER_SERVICE_URL:http://user-service:8081}
+    order-service-url: ${ORDER_SERVICE_URL:http://order-service:8082}
+    inventory-service-url: ${INVENTORY_SERVICE_URL:http://inventory-service:8083}
+    auth-service-url: ${AUTH_SERVICE_URL:http://auth-service:8084}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: kubernetes
+
+app:
+  services:
+    # Kubernetes profile:
+    # the external load balancer fronts only the gateway Service. After the
+    # request reaches the gateway Pod, the gateway calls the backend services
+    # through internal ClusterIP DNS names.
+    user-service-url: ${USER_SERVICE_URL:http://user-service.common-api-gateway.svc.cluster.local:8081}
+    order-service-url: ${ORDER_SERVICE_URL:http://order-service.common-api-gateway.svc.cluster.local:8082}
+    inventory-service-url: ${INVENTORY_SERVICE_URL:http://inventory-service.common-api-gateway.svc.cluster.local:8083}
+    auth-service-url: ${AUTH_SERVICE_URL:http://auth-service.common-api-gateway.svc.cluster.local:8084}
+
+server:
+  port: ${SERVER_PORT:8080}

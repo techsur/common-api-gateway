@@ -1,0 +1,14 @@
+com\example\authservice\exception\GlobalExceptionHandler.class
+com\example\authservice\service\AuthenticationService.class
+com\example\authservice\exception\ApiErrorResponse.class
+com\example\authservice\filter\CorrelationIdFilter$MutableHeaderRequest.class
+com\example\authservice\model\LoginResponse.class
+com\example\authservice\controller\AuthController.class
+com\example\authservice\model\PlatformUser.class
+com\example\authservice\model\TokenValidationRequest.class
+com\example\authservice\model\TokenValidationResponse.class
+com\example\authservice\filter\CorrelationIdFilter.class
+com\example\authservice\AuthServiceApplication.class
+com\example\authservice\service\JwtTokenService.class
+com\example\authservice\exception\InvalidCredentialsException.class
+com\example\authservice\model\LoginRequest.class

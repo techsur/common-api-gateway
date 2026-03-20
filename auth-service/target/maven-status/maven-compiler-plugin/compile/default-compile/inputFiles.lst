@@ -1,0 +1,13 @@
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\AuthServiceApplication.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\controller\AuthController.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\exception\ApiErrorResponse.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\exception\GlobalExceptionHandler.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\exception\InvalidCredentialsException.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\filter\CorrelationIdFilter.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\model\LoginRequest.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\model\LoginResponse.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\model\PlatformUser.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\model\TokenValidationRequest.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\model\TokenValidationResponse.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\service\AuthenticationService.java
+C:\Codes\Codex\common-api-gateway\auth-service\src\main\java\com\example\authservice\service\JwtTokenService.java

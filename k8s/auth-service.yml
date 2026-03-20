@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: common-api-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: auth-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8084
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              valueFrom:
+                configMapKeyRef:
+                  name: platform-config
+                  key: SPRING_PROFILES_ACTIVE
+            - name: APP_JWT_EXPIRATION_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: platform-config
+                  key: APP_JWT_EXPIRATION_SECONDS
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: platform-secret
+                  key: JWT_SECRET
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8084
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8084
+            initialDelaySeconds: 30
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: common-api-gateway
+spec:
+  selector:
+    app: auth-service
+  ports:
+    - port: 8084
+      targetPort: 8084
+  # ClusterIP keeps this service internal to the cluster.
+  # The gateway calls it for /auth routes using internal service discovery.
+  type: ClusterIP
